@@ -1,12 +1,12 @@
 #[macro_use]
 extern crate hex_literal;
+extern crate aws_event_stream_parser;
 extern crate bytes;
 extern crate tokio_util;
-extern crate aws_event_stream_parser;
 
 use bytes::{BufMut, BytesMut};
 
-use aws_event_stream_parser::{parse_message, EventStreamCodec, Header, HeaderBlock, Message};
+use aws_event_stream_parser::{EventStreamCodec, Header, HeaderBlock, Message, parse_message};
 use tokio_util::codec::{Decoder, Encoder};
 
 #[test]
@@ -78,16 +78,15 @@ fn test_decoder() {
         .unwrap();
 
     let mut fbuf = BytesMut::new();
-    fbuf.put_slice(&hex!(
-        "00000018000000083b698b18
+    fbuf.put_slice(
+        &hex!(
+            "00000018000000083b698b18
          047465737403007821ab3883"
-    )
-    .to_vec());
-
-    assert_eq!(
-        fbuf,
-        buf
+        )
+        .to_vec(),
     );
+
+    assert_eq!(fbuf, buf);
 
     codec
         .encode(
@@ -101,13 +100,15 @@ fn test_decoder() {
         )
         .unwrap();
     let mut fbuf = BytesMut::new();
-    fbuf.put_slice(&hex!(
-        "00000018000000083b698b1
+    fbuf.put_slice(
+        &hex!(
+            "00000018000000083b698b1
          8047465737403007821ab38
          830000001d0000000d83e3f
          0e704746573740700056865
          6c6c6f1afe7100"
-    )
-    .to_vec());
+        )
+        .to_vec(),
+    );
     assert_eq!(fbuf, buf);
 }
